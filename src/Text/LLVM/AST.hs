@@ -455,10 +455,8 @@ parseDataLayout str =
                   -- LongDoubleFormat in
                   -- https://github.com/llvm/llvm-project/blob/release_60/clang/lib/Basic/Targets/X86.h
            's' -> StackObjSize <$> pStorage -- Obsoleted in LLVM4
-           'a' -> alphaNum >>= \case
-             ':' -> AggregateSize Nothing <$> pAlignment
-             d   -> AggregateSize <$> (Just <$> pIntWithFirstDigit d)
-                    <* char ':' <*> pAlignment
+           -- a:<abi>[:<pref>], with a <size> after the 'a' before LLVM4
+           'a' -> AggregateSize <$> optionMaybe pInt <* char ':' <*> pAlignment
            'F' -> FunctionPointerAlign <$> pFunctionPointerAlignType <*> pInt -- Added in LLVM9
            'm' -> Mangling <$ char ':' <*> pMangling
            'n' -> alphaNum >>= \case
